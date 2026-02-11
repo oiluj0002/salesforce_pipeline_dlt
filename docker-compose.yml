@@ -1,5 +1,5 @@
 services:
-  app:
+  pipeline:
     image: salesforce-pipeline-dev:latest
 
     build:

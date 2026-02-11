@@ -1,4 +1,5 @@
 import dlt
+from dlt.destinations import filesystem
 
 from app.extract import fetch_salesforce_data, fetch_salesforce_table_name
 from config.cloud_run import get_task_index
@@ -12,7 +13,7 @@ if __name__ == "__main__":
         logger.info("Starting Salesforce pipeline execution.")
         pipeline = dlt.pipeline(
             pipeline_name="salesforce_pipeline",
-            destination="duckdb",
+            destination=filesystem(),
             dataset_name="salesforce_raw",
         )
 
@@ -24,7 +25,8 @@ if __name__ == "__main__":
             dlt.resource(
                 fetch_salesforce_data(sf, index),
                 name=fetch_salesforce_table_name(index),
-                write_disposition="replace",
+                write_disposition="append",
+                file_format="parquet",
             ),
         )
         logger.info("Pipeline load completed: %s", load_info)
