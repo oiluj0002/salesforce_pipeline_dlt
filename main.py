@@ -1,21 +1,34 @@
 import dlt
 
-from app.fetch import fetch_salesforce_cases
-from config.auth import get_sf_credentials
+from app.extract import fetch_salesforce_data, fetch_salesforce_table_name
+from config.cloud_run import get_task_index
+from config.salesforce import get_sf_credentials
+from utils.logger import get_logger
+
+logger = get_logger()
 
 if __name__ == "__main__":
-    pipeline = dlt.pipeline(
-        pipeline_name="salesforce_cases_pipeline",
-        destination="duckdb",
-        dataset_name="salesforce_raw",
-    )
+    try:
+        logger.info("Starting Salesforce pipeline execution.")
+        pipeline = dlt.pipeline(
+            pipeline_name="salesforce_pipeline",
+            destination="duckdb",
+            dataset_name="salesforce_raw",
+        )
 
-    load_info = pipeline.run(fetch_salesforce_cases(get_sf_credentials()))
-    print(load_info)
+        sf = get_sf_credentials()
+        index = get_task_index()
+        logger.info("Using task index: [%s]", index)
 
-    # ============================== DUCKDB SAMPLE ==============================
-    import duckdb
+        load_info = pipeline.run(
+            dlt.resource(
+                fetch_salesforce_data(sf, index),
+                name=fetch_salesforce_table_name(index),
+                write_disposition="replace",
+            ),
+        )
+        logger.info("Pipeline load completed: %s", load_info)
 
-    conn = duckdb.connect("salesforce_cases_pipeline.duckdb")
-    print("\n--- DuckDB Sample ---")
-    print(conn.sql("SELECT * FROM salesforce_raw.salesforce_cases LIMIT 5").show())
+    except Exception:
+        logger.exception("Unhandled error during pipeline execution.")
+        raise

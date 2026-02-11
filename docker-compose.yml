@@ -1,0 +1,13 @@
+services:
+  app:
+    image: salesforce-pipeline-dev:latest
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    env_file:
+      - .env
+
+    environment:
+      - CLOUD_RUN_TASK_INDEX=0

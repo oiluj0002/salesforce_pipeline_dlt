@@ -1,0 +1,48 @@
+tables:
+  cases:
+    object: "case"
+    fields:
+      [
+        "CaseNumber",
+        "CreatedDate",
+        "ClosedDate",
+        "CreatedById",
+        "Status",
+        "Priority",
+        "Origin",
+        "Subject",
+        "Description",
+        "Type",
+        "Reason",
+      ]
+    date_filter: "CreatedDate"
+
+  accounts:
+    object: "account"
+    fields:
+      [
+        "Name",
+        "AccountNumber",
+        "Type",
+        "Industry",
+        "AnnualRevenue",
+        "Phone",
+        "Website",
+        "Description",
+      ]
+    date_filter: "CreatedDate"
+
+  contacts:
+    object: "contact"
+    fields:
+      [
+        "Name.FirstName",
+        "Name.LastName",
+        "Email",
+        "Phone",
+        "Title",
+        "Department",
+        "AccountId",
+        "Description",
+      ]
+    date_filter: "CreatedDate"
